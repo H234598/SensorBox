@@ -4,9 +4,11 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import android.os.SystemClock
+import org.json.JSONObject
 
 internal class SqlOutbox private constructor(context: Context) :
-    SQLiteOpenHelper(context.applicationContext, "sql-outbox.db", null, 1) {
+    SQLiteOpenHelper(context.applicationContext, "sql-outbox.db", null, 2) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -22,7 +24,31 @@ internal class SqlOutbox private constructor(context: Context) :
         db.execSQL("CREATE INDEX pending_destination ON pending(endpoint, station, id)")
     }
 
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        if (oldVersion < 2) correctEpochTimestamps(db)
+    }
+
+    private fun correctEpochTimestamps(db: SQLiteDatabase) {
+        val clock = SensorTimestampAnchor(SystemClock.elapsedRealtimeNanos(), System.currentTimeMillis())
+        db.rawQuery("SELECT id, payload FROM pending", null).use { cursor ->
+            while (cursor.moveToNext()) {
+                val payload = JSONObject(cursor.getString(1))
+                val rows = payload.getJSONArray("rows")
+                val first = rows.getJSONArray(0).getLong(0)
+                if (!clock.usesEpochTime(first)) continue
+                for (index in 0 until rows.length()) {
+                    val row = rows.getJSONArray(index)
+                    row.put(1, clock.toUtcMillis(row.getLong(0)))
+                }
+                db.update(
+                    "pending",
+                    ContentValues().apply { put("payload", payload.toString()) },
+                    "id = ?",
+                    arrayOf(cursor.getLong(0).toString()),
+                )
+            }
+        }
+    }
 
     fun add(destination: SqlDestination, payload: String) {
         writableDatabase.insertOrThrow(

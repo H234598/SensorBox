@@ -33,7 +33,7 @@ Give any querying account its own read permissions. The receiver does not delete
 
 Under **Recording settings → SQL logging**, enter the full HTTPS URL, station ID and token. Enable logging and start a recording with the accelerometer selected. When the connection is unavailable, the app keeps its queued batches and retries them. Pausing stops uploads. An ongoing recording keeps its destination for that session. Restart recording to apply changes to what gets queued. If the destination changes, existing batches stay associated with their original endpoint and station.
 
-`sensor_ns` is Android's monotonic sensor timestamp in nanoseconds. `utc_ms` is an estimate based on a phone clock anchor at the start of a recording. Synchronize the phone clock before starting. Use `received_at` to see when MariaDB received a batch. Axes are raw acceleration in m/s², including gravity.
+`sensor_ns` preserves the raw sensor timestamp in nanoseconds. Most devices report elapsed realtime, which SensorBox converts to `utc_ms` using a clock anchor at recording start. Older devices can already deliver UTC nanoseconds. SensorBox converts those values directly to milliseconds. Synchronize the phone clock before starting. Use `received_at` to see when MariaDB received a batch. Axes are raw acceleration in m/s², including gravity.
 
 Use the `sessionId` from the local `extra.json` to read the matching SQL records.
 

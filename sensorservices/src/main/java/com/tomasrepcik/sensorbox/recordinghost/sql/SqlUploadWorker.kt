@@ -80,23 +80,31 @@ class SqlUploadWorker(context: Context, parameters: WorkerParameters) : Worker(c
         private val uploadLock = ReentrantLock()
         private val connected = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
 
-        fun schedule(context: Context, ensureRecovery: Boolean = true) {
+        fun schedule(context: Context) {
+            enqueue(WorkManager.getInstance(context), ExistingWorkPolicy.KEEP)
+        }
+
+        fun activate(context: Context) {
             val workManager = WorkManager.getInstance(context)
+            // Install the recovery job first. Reopening a station can replace a send job whose process exited
+            // before WorkManager handed the job to Android's scheduler. Inserts are idempotent on the receiver.
+            workManager.enqueueUniquePeriodicWork(
+                RECOVERY_WORK,
+                ExistingPeriodicWorkPolicy.KEEP,
+                PeriodicWorkRequestBuilder<SqlUploadWorker>(15, TimeUnit.MINUTES)
+                    .setInitialDelay(15, TimeUnit.MINUTES)
+                    .setConstraints(connected).build(),
+            )
+            enqueue(workManager, ExistingWorkPolicy.REPLACE)
+        }
+
+        private fun enqueue(workManager: WorkManager, policy: ExistingWorkPolicy) {
             workManager.enqueueUniqueWork(
                 SEND_WORK,
-                ExistingWorkPolicy.KEEP,
+                policy,
                 OneTimeWorkRequestBuilder<SqlUploadWorker>().setConstraints(connected)
                     .setBackoffCriteria(BackoffPolicy.LINEAR, 15, TimeUnit.SECONDS).build(),
             )
-            if (ensureRecovery) {
-                // Recheck the outbox after a process exit or a batch arriving as a one-time job ends.
-                workManager.enqueueUniquePeriodicWork(
-                    RECOVERY_WORK,
-                    ExistingPeriodicWorkPolicy.KEEP,
-                    PeriodicWorkRequestBuilder<SqlUploadWorker>(15, TimeUnit.MINUTES)
-                        .setConstraints(connected).build(),
-                )
-            }
         }
 
         fun pause(context: Context) {

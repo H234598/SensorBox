@@ -53,7 +53,7 @@ class SqlStationSettings(context: Context) : SqlStationSettingsRepository {
             .putString("token", token).putBoolean("enabled", true)
         if (!sameDestination || newToken.isNotEmpty()) update.remove("upload_status")
         update.apply()
-        SqlUploadWorker.schedule(appContext)
+        SqlUploadWorker.activate(appContext)
         return true
     }
 

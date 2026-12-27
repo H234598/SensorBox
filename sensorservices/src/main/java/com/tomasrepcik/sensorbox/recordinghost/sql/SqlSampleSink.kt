@@ -25,16 +25,18 @@ internal class SqlSampleSink private constructor(
     private val beforeWallClock = SystemClock.elapsedRealtimeNanos()
     private val anchorUtcMs = clock.nowMillis()
     private val anchorSensorNs = beforeWallClock + (SystemClock.elapsedRealtimeNanos() - beforeWallClock) / 2
+    private val clockAnchor = SensorTimestampAnchor(anchorSensorNs, anchorUtcMs)
     private var rows = JSONArray()
     private var firstSampleNs = 0L
     private var queueFailureReported = false
+    private var uploadActivated = false
 
     fun add(sample: SensorSample) {
         if (sample.values.size != 3 || sample.values.any { !it.isFinite() }) return
         if (rows.length() == 0) firstSampleNs = sample.sensorTimestampNanos
         val row = JSONArray().apply {
             put(sample.sensorTimestampNanos)
-            put(anchorUtcMs + (sample.sensorTimestampNanos - anchorSensorNs) / NANOS_PER_MILLISECOND)
+            put(clockAnchor.toUtcMillis(sample.sensorTimestampNanos))
             sample.values.forEach { put(it.toDouble()) }
             put(sample.accuracy)
         }
@@ -48,7 +50,12 @@ internal class SqlSampleSink private constructor(
         rows = JSONArray()
         try {
             SqlOutbox.get(context).add(destination, payload.toString())
-            SqlUploadWorker.schedule(context, ensureRecovery = false)
+            if (uploadActivated) {
+                SqlUploadWorker.schedule(context)
+            } else {
+                SqlUploadWorker.activate(context)
+                uploadActivated = true
+            }
             queueFailureReported = false
         } catch (_: RuntimeException) {
             if (queueFailureReported) return
@@ -62,7 +69,6 @@ internal class SqlSampleSink private constructor(
     companion object {
         private const val MAX_BATCH_SIZE = 250
         private const val BATCH_NANOS = 5_000_000_000L
-        private const val NANOS_PER_MILLISECOND = 1_000_000L
 
         fun create(
             context: Context,
