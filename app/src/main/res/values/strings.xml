@@ -27,8 +27,8 @@
 
     <string name="intro_welcome_title">Welcome to SensorBox</string>
     <string name="intro_welcome_body">Record phone sensors and GPS to CSV files, with companion support for Wear OS.</string>
-    <string name="intro_incognito_title">Nothing is going out</string>
-    <string name="intro_incognito_body">Measurements stay locally on your devices. SensorBox has no analytics, cloud upload, or account requirement.</string>
+    <string name="intro_incognito_title">You control where recordings go</string>
+    <string name="intro_incognito_body">SensorBox keeps recordings on your devices by default. You can send accelerometer data to your own server by enabling SQL logging in recording settings.</string>
     <string name="intro_policy_title">Privacy and terms</string>
     <string name="intro_policy_body">Review the policies before continuing. SensorBox only records when you explicitly start recording.</string>
     <string name="intro_policy_button">Privacy policy</string>
