@@ -22,8 +22,10 @@ internal class SeismicAlarm(
     private val detector = SeismicThreshold(threshold)
     private val lock = Any()
     private var handler: Handler? = null
+
     @Volatile
     private var stopped = false
+
     private val playbackStarts = mutableListOf<Long>()
     private var player: MediaPlayer? = null
 
@@ -59,15 +61,7 @@ internal class SeismicAlarm(
             } else {
                 nextPlayer.setDataSource(context, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM))
             }
-            nextPlayer.setOnPreparedListener {
-                if (!stopped && player === it) {
-                    appResult(AppErrorCode.RECORDING, "Start seismic alarm audio") {
-                        it.start()
-                        playbackStarts += timestampNanos
-                        Log.i(TAG, "Started seismic alarm at sensor timestamp $timestampNanos ns")
-                    }.onFailure(::reportPlaybackFailure)
-                }
-            }
+            nextPlayer.setOnPreparedListener { startPlayer(it, timestampNanos) }
             nextPlayer.setOnCompletionListener { if (player === it) releasePlayer() }
             nextPlayer.setOnErrorListener { failedPlayer, what, extra ->
                 if (player === failedPlayer) {
@@ -76,6 +70,15 @@ internal class SeismicAlarm(
                 true
             }
             nextPlayer.prepareAsync()
+        }.onFailure(::reportPlaybackFailure)
+    }
+
+    private fun startPlayer(prepared: MediaPlayer, timestampNanos: Long) {
+        if (stopped || player !== prepared) return
+        appResult(AppErrorCode.RECORDING, "Start seismic alarm audio") {
+            prepared.start()
+            playbackStarts += timestampNanos
+            Log.i(TAG, "Started seismic alarm at sensor timestamp $timestampNanos ns")
         }.onFailure(::reportPlaybackFailure)
     }
 

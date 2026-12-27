@@ -9,6 +9,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.google.android.gms.location.ActivityTransition
@@ -18,7 +19,6 @@ import com.tomasrepcik.sensorbox.measurements.storage.MeasurementFileContent
 import com.tomasrepcik.sensorbox.measurements.storage.SensorSeriesSample
 import java.text.SimpleDateFormat
 import java.util.Date
-import androidx.compose.ui.platform.LocalLocale
 
 internal fun LazyListScope.recordedEventItems(content: MeasurementFileContent.SensorSeries) {
     val kind = checkNotNull(recordedEventKind(content.columns))
@@ -80,8 +80,9 @@ private fun ActivityTransitionRow(columns: List<String>, sample: SensorSeriesSam
 private fun EventPanel(timestampMillis: Long, content: @Composable () -> Unit) {
     SensorBoxPanel(Modifier.padding(vertical = 5.dp)) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", LocalLocale.current.platformLocale)
             Text(
-                SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", LocalLocale.current.platformLocale).format(Date(timestampMillis)),
+                dateFormat.format(Date(timestampMillis)),
                 style = MaterialTheme.typography.titleSmall,
             )
             content()

@@ -20,16 +20,24 @@ internal class SeismicThreshold(threshold: Double) {
         val previous = lastTimestamp
         if (previous != null && timestamp <= previous) return false
         lastTimestamp = timestamp
-        if (previous == null || timestamp - previous > GAP_NANOS) {
-            for (axis in baseline.indices) baseline[axis] = values[axis].toDouble()
-            filtered.fill(0.0)
-            power = 0.0
-            initializedAt = timestamp
-            armed = true
-            return false
+        return if (previous == null || timestamp - previous > GAP_NANOS) {
+            reinitialize(timestamp, values)
+            false
+        } else {
+            filter(values, (timestamp - previous) / 1e9)
+            triggerIfReady(timestamp)
         }
+    }
 
-        val dt = (timestamp - previous) / 1e9
+    private fun reinitialize(timestamp: Long, values: FloatArray) {
+        for (axis in baseline.indices) baseline[axis] = values[axis].toDouble()
+        filtered.fill(0.0)
+        power = 0.0
+        initializedAt = timestamp
+        armed = true
+    }
+
+    private fun filter(values: FloatArray, dt: Double) {
         val baselineWeight = weight(dt, 0.3)
         val signalWeight = weight(dt, 10.0)
         var instantaneousPower = 0.0
@@ -40,6 +48,9 @@ internal class SeismicThreshold(threshold: Double) {
             instantaneousPower += filtered[axis] * filtered[axis]
         }
         power += -expm1(-dt / 0.25) * (instantaneousPower - power)
+    }
+
+    private fun triggerIfReady(timestamp: Long): Boolean {
         if (timestamp - initializedAt < WARMUP_NANOS) return false
         if (power < resetPower) armed = true
         val coolingDown = lastTrigger?.let { timestamp - it < COOLDOWN_NANOS } ?: false

@@ -1,0 +1,15 @@
+<resources>
+    <string name="sql_station_title">SQL-Aufzeichnung</string>
+    <string name="sql_station_disabled">Übertragung pausiert oder noch nicht eingerichtet</string>
+    <string name="sql_station_waiting">Aktiv. Wartet auf die erste Übertragung</string>
+    <string name="sql_station_delivered">Der Server hat die letzte Übertragung bestätigt</string>
+    <string name="sql_station_connection_error">Verbindung fehlgeschlagen. Die Übertragung wird wiederholt</string>
+    <string name="sql_station_http_error">Server meldet HTTP %1$d. Die Übertragung wird wiederholt</string>
+    <string name="sql_station_description">Neue Aufzeichnungen des Beschleunigungssensors gehen zusätzlich an dein SQL-Ziel. Ausstehende Messwerte bleiben auf dem Handy, bis der Server den Empfang bestätigt.</string>
+    <string name="sql_station_endpoint">HTTPS-Adresse des Empfängers</string>
+    <string name="sql_station_id">Stationskennung</string>
+    <string name="sql_station_token">Stationsschlüssel</string>
+    <string name="sql_station_invalid">Prüfe HTTPS-Adresse, Stationskennung und Stationsschlüssel. Für dasselbe Ziel kann der bestehende Schlüssel übernommen werden, wenn das Feld leer bleibt.</string>
+    <string name="sql_station_enable">Aktivieren</string>
+    <string name="sql_station_pause">Übertragung pausieren</string>
+</resources>

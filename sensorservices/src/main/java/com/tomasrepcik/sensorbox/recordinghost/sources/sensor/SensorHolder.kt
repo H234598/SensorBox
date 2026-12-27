@@ -11,6 +11,7 @@ import com.tomasrepcik.sensorbox.core.failure.appResult
 import com.tomasrepcik.sensorbox.core.failure.combineAppResults
 import com.tomasrepcik.sensorbox.core.failure.suspendAppResult
 import com.tomasrepcik.sensorbox.core.failure.toDiagnosticEvent
+import com.tomasrepcik.sensorbox.recordinghost.sql.SqlSampleSink
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -28,6 +29,7 @@ internal class SensorHolder(
     private val diagnosticLogger: DiagnosticLogger,
     private val onFailure: (AppError) -> Unit,
     private val onSample: ((SensorSample) -> Unit)? = null,
+    private val sqlSink: SqlSampleSink? = null,
 ) : SensorEventListener {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val samples = Channel<SensorSample>(capacity = SAMPLE_BUFFER_CAPACITY)
@@ -79,12 +81,15 @@ internal class SensorHolder(
                     writer.flush()
                     lastFlushAt = sample.sensorTimestampNanos
                 }
+                sqlSink?.add(sample)
             }
             writer.flush()
         } catch (error: Throwable) {
             reportFailure(AppError.from(AppErrorCode.STORAGE, "Write ${spec.fileName}", error))
             samples.close(error)
             throw error
+        } finally {
+            sqlSink?.flush()
         }
     }
 

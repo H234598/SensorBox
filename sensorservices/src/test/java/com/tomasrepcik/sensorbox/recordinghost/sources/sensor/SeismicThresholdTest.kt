@@ -1,10 +1,10 @@
 package com.tomasrepcik.sensorbox.recordinghost.sources.sensor
 
-import kotlin.math.PI
-import kotlin.math.sin
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.PI
+import kotlin.math.sin
 
 class SeismicThresholdTest {
     @Test

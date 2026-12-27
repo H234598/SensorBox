@@ -88,4 +88,4 @@ object RecordReducer {
 internal val RecordingState.areAllSensorsSelected: Boolean
     get() = includesGps &&
         sensors.all { it.type in selectedSensorIds } &&
-        (!isWatchConnected || watchIncludesGps && watchSensors.all { it.type in selectedWatchSensorIds })
+        (!isWatchConnected || (watchIncludesGps && watchSensors.all { it.type in selectedWatchSensorIds }))

@@ -41,6 +41,7 @@ dependencies {
     implementation(project(":recording-core"))
 
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.work.runtime)
     implementation(libs.play.services.location)
     implementation(libs.coroutines.core)
     implementation(libs.coroutines.play.services)

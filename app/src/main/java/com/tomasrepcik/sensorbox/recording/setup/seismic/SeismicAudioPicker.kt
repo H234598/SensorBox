@@ -1,4 +1,4 @@
-package com.tomasrepcik.sensorbox.recording.setup
+package com.tomasrepcik.sensorbox.recording.setup.seismic
 
 import android.content.Context
 import android.net.Uri
@@ -9,6 +9,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import com.tomasrepcik.sensorbox.core.failure.AppError
 import com.tomasrepcik.sensorbox.core.failure.AppErrorCode
 import com.tomasrepcik.sensorbox.core.failure.appResult
+import com.tomasrepcik.sensorbox.recording.setup.RecordingSetupIntent
 import com.tomasrepcik.sensorbox.recordinghost.sources.sensor.SeismicAlarmAudio
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch

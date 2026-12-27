@@ -21,6 +21,7 @@ import com.tomasrepcik.sensorbox.recordinghost.sources.sensor.SensorRecordingSou
 import com.tomasrepcik.sensorbox.recordinghost.sources.sessionmetadata.SessionMetadataRecordingSource
 import com.tomasrepcik.sensorbox.recordinghost.sources.significantmotion.SignificantMotionRecording
 import com.tomasrepcik.sensorbox.recordinghost.sources.significantmotion.SignificantMotionRecordingSource
+import com.tomasrepcik.sensorbox.recordinghost.sql.SqlSampleSink
 import com.tomasrepcik.sensorbox.recordinghost.storage.MeasurementStorage
 
 internal class AndroidRecordingSources(
@@ -31,12 +32,13 @@ internal class AndroidRecordingSources(
     clock: EpochClock,
 ) {
     private val sensorManager = context.getSystemService(SensorManager::class.java)
+    private val isWatch = context.packageManager.hasSystemFeature(PackageManager.FEATURE_WATCH)
     private val sessionMetadata = SessionMetadataRecordingSource(
         request,
         storage,
         clock,
         sensorManager,
-        if (context.packageManager.hasSystemFeature(PackageManager.FEATURE_WATCH)) "watch" else "phone",
+        if (isWatch) "watch" else "phone",
     )
 
     val sources: List<RecordingSource> = listOf(
@@ -50,6 +52,11 @@ internal class AndroidRecordingSources(
                 onStopped = sessionMetadata::recordSensorStats,
                 seismicAlarm = request.seismicThreshold?.takeIf { Sensor.TYPE_ACCELEROMETER in request.sensorIds }
                     ?.let { SeismicAlarm(context, it, diagnosticLogger) },
+                sqlSink = if (Sensor.TYPE_ACCELEROMETER in request.sensorIds && !isWatch) {
+                    SqlSampleSink.create(context.applicationContext, diagnosticLogger, clock, request.sessionId)
+                } else {
+                    null
+                },
             ),
         ),
         GpsRecordingSource(

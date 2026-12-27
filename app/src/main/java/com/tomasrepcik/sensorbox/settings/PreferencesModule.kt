@@ -6,6 +6,8 @@ import androidx.datastore.preferences.core.Preferences
 import com.tomasrepcik.sensorbox.core.preferences.AppPreferencesDataStoreFactory
 import com.tomasrepcik.sensorbox.core.preferences.AppPreferencesRepository
 import com.tomasrepcik.sensorbox.core.preferences.DataStoreAppPreferencesRepository
+import com.tomasrepcik.sensorbox.recordinghost.sql.SqlStationSettings
+import com.tomasrepcik.sensorbox.recordinghost.sql.SqlStationSettingsRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -25,4 +27,9 @@ object PreferencesModule {
     @Singleton
     fun providePreferencesRepository(dataStore: DataStore<Preferences>): AppPreferencesRepository =
         DataStoreAppPreferencesRepository(dataStore)
+
+    @Provides
+    @Singleton
+    fun provideSqlStationSettings(@ApplicationContext context: Context): SqlStationSettingsRepository =
+        SqlStationSettings(context)
 }

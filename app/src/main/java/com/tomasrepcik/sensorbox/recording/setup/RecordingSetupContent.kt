@@ -9,6 +9,7 @@ import com.tomasrepcik.sensorbox.design.SensorBoxBackScreen
 import com.tomasrepcik.sensorbox.design.SensorBoxSettingsSection
 import com.tomasrepcik.sensorbox.recording.RecordingMessageText
 import com.tomasrepcik.sensorbox.recording.RecordingState
+import com.tomasrepcik.sensorbox.recording.setup.seismic.SeismicAlarmSetup
 import com.tomasrepcik.sensorbox.settings.SamplingSetting
 
 @Composable

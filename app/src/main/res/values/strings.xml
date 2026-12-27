@@ -72,7 +72,7 @@
     <string name="privacy_access_title">Why SensorBox requests access</string>
     <string name="privacy_permissions_body">Sensor and location permissions are requested only after you select those sources and tap Start recording.</string>
     <string name="privacy_storage_body">Measurements are written to the recording archive you choose through Android’s system document picker.</string>
-    <string name="privacy_no_upload_body">SensorBox does not upload recorded sensor or location data.</string>
+    <string name="privacy_no_upload_body">SQL logging is opt-in. When enabled, SensorBox sends accelerometer readings and their timestamps to the HTTPS receiver you configure. Location, audio and other sensor recordings stay local.</string>
 
     <string name="options">Options</string>
     <string name="watch_sensors">Wear OS</string>

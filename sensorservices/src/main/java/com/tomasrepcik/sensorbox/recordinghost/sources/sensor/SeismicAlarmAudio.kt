@@ -14,19 +14,7 @@ class SeismicAlarmAudio(private val context: Context) {
     fun importAudio(uri: Uri) {
         val staging = File.createTempFile("seismic-alarm-", ".audio", context.filesDir)
         try {
-            checkNotNull(context.contentResolver.openInputStream(uri)).use { input ->
-                staging.outputStream().use { output ->
-                    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-                    var total = 0
-                    while (true) {
-                        val read = input.read(buffer)
-                        if (read < 0) break
-                        total += read
-                        require(total <= MAX_AUDIO_BYTES)
-                        output.write(buffer, 0, read)
-                    }
-                }
-            }
+            copyAudio(uri, staging)
             val metadata = MediaMetadataRetriever()
             try {
                 metadata.setDataSource(staging.path)
@@ -37,6 +25,22 @@ class SeismicAlarmAudio(private val context: Context) {
             check(staging.renameTo(file))
         } finally {
             staging.delete()
+        }
+    }
+
+    private fun copyAudio(uri: Uri, staging: File) {
+        checkNotNull(context.contentResolver.openInputStream(uri)).use { input ->
+            staging.outputStream().use { output ->
+                val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                var total = 0
+                var read = input.read(buffer)
+                while (read >= 0) {
+                    total += read
+                    require(total <= MAX_AUDIO_BYTES)
+                    output.write(buffer, 0, read)
+                    read = input.read(buffer)
+                }
+            }
         }
     }
 

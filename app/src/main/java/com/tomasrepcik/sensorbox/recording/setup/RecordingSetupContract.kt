@@ -40,6 +40,17 @@ sealed interface RecordingSetupEffect : RecordingScreenEffect {
 
 object RecordingSetupReducer {
     fun reduce(state: RecordingState, intent: RecordingSetupIntent): RecordingState = when (intent) {
+        is RecordingSetupIntent.SetSeismicThreshold -> state.copy(seismicThresholdInput = intent.value)
+
+        is RecordingSetupIntent.SetSeismicAudioState -> state.copy(
+            hasCustomSeismicAudio = intent.hasCustomAudio,
+            isUpdatingSeismicAudio = intent.updating,
+        )
+
+        else -> reduceOptions(state, intent)
+    }
+
+    private fun reduceOptions(state: RecordingState, intent: RecordingSetupIntent): RecordingState = when (intent) {
         is RecordingSetupIntent.LoadDraft -> state.withDraft(intent.draft)
 
         RecordingSetupIntent.ClearMessage -> state.copy(message = RecordingMessage.NONE, errorCode = null)
@@ -54,13 +65,6 @@ object RecordingSetupReducer {
 
         is RecordingSetupIntent.SetAlarmOffsets -> state.copy(alarmOffsets = intent.value)
 
-        is RecordingSetupIntent.SetSeismicThreshold -> state.copy(seismicThresholdInput = intent.value)
-
-        is RecordingSetupIntent.SetSeismicAudioState -> state.copy(
-            hasCustomSeismicAudio = intent.hasCustomAudio,
-            isUpdatingSeismicAudio = intent.updating,
-        )
-
         is RecordingSetupIntent.SetActivityRecognition -> state.copy(activityRecognition = intent.enabled)
 
         is RecordingSetupIntent.SetActivityRecognitionPeriod -> state.copy(
@@ -69,17 +73,7 @@ object RecordingSetupReducer {
 
         is RecordingSetupIntent.SetSignificantMotionRecording -> state.copy(significantMotion = intent.enabled)
 
-        RecordingSetupIntent.ChooseRecordingArchive,
-        RecordingSetupIntent.ChooseSeismicAudio,
-        RecordingSetupIntent.UseSystemSeismicAudio,
-        RecordingSetupIntent.StartRecording,
-        is RecordingSetupIntent.SetSamplingPeriod,
-        is RecordingSetupIntent.SetStopOnLowBattery,
-        is RecordingSetupIntent.SetWakeLock,
-        is RecordingSetupIntent.SetKeepScreenAwake,
-        is RecordingSetupIntent.SetGpsInterval,
-        is RecordingSetupIntent.SetGpsDistance,
-        -> state
+        else -> state
     }
 
     fun recordingStartRequested(state: RecordingState, countdownSeconds: Int): RecordingState = state.copy(

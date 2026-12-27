@@ -13,6 +13,7 @@ import com.tomasrepcik.sensorbox.core.failure.withAppError
 import com.tomasrepcik.sensorbox.recordinghost.sources.sensor.SensorFileStats
 import com.tomasrepcik.sensorbox.recordinghost.sources.sensor.SensorHolder
 import com.tomasrepcik.sensorbox.recordinghost.sources.sensor.SensorSpec
+import com.tomasrepcik.sensorbox.recordinghost.sql.SqlSampleSink
 import com.tomasrepcik.sensorbox.recordinghost.storage.MeasurementStorage
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -24,6 +25,7 @@ internal class SensorRecording(
     private val sensorManager: SensorManager? = null,
     private val onStopped: (List<SensorFileStats>) -> Unit = {},
     private val seismicAlarm: SeismicAlarm? = null,
+    private val sqlSink: SqlSampleSink? = null,
 ) {
     private val holders = mutableListOf<SensorHolder>()
     private val mutableFailures = MutableSharedFlow<AppError>(replay = 1)
@@ -65,9 +67,12 @@ internal class SensorRecording(
         ).map { output ->
             val detector = seismicAlarm?.takeIf { sensorType == Sensor.TYPE_ACCELEROMETER }
             SensorHolder(
-                spec, output, diagnosticLogger,
+                spec,
+                output,
+                diagnosticLogger,
                 onFailure = { error -> mutableFailures.tryEmit(error) },
                 onSample = detector?.let { it::onSample },
+                sqlSink = sqlSink?.takeIf { sensorType == Sensor.TYPE_ACCELEROMETER },
             )
         }
     }
@@ -111,14 +116,15 @@ internal class SensorRecording(
     private suspend fun save(): AppResult<Unit> {
         val playbackStarts = seismicAlarm?.stop().orEmpty()
         val results = holders.map { it.close() }
-        onStopped(holders.map { holder ->
-            val stats = holder.stats()
+        val stats = holders.map { holder ->
+            val fileStats = holder.stats()
             if (holder.spec.type == Sensor.TYPE_ACCELEROMETER) {
-                stats.copy(seismicAlarmStartsNanos = playbackStarts)
+                fileStats.copy(seismicAlarmStartsNanos = playbackStarts)
             } else {
-                stats
+                fileStats
             }
-        })
+        }
+        onStopped(stats)
         holders.clear()
         return results.combineAppResults(AppErrorCode.RECORDING, "Save sensors")
     }

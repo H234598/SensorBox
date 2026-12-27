@@ -163,8 +163,9 @@ class RecordingSetupViewModel @Inject constructor(
 
     @Suppress("ReturnCount")
     private fun startRecording() {
-        if (state.value.isStarting || state.value.isUpdatingSeismicAudio || state.value.hasInvalidSeismicThreshold) return
-        val request = state.value.toRecordingSetup()
+        val current = state.value
+        if (current.isStarting || current.isUpdatingSeismicAudio || current.hasInvalidSeismicThreshold) return
+        val request = current.toRecordingSetup()
         if (!request.hasAnySource()) {
             showMessage(RecordingMessage.PICK_AT_LEAST_ONE_SOURCE, AppErrorCode.VALIDATION)
             return

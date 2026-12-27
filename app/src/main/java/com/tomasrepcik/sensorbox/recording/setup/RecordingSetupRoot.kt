@@ -4,13 +4,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.compose.ui.platform.LocalContext
 import com.tomasrepcik.sensorbox.navigation.FullScreen
 import com.tomasrepcik.sensorbox.platform.rememberPermissionRequest
 import com.tomasrepcik.sensorbox.platform.rememberRecordingArchivePicker
 import com.tomasrepcik.sensorbox.recording.RecordingDraft
+import com.tomasrepcik.sensorbox.recording.setup.seismic.SeismicAudioPicker
+import com.tomasrepcik.sensorbox.recording.setup.seismic.rememberSeismicAudioPicker
 
 @Composable
 fun RecordingSetupRoot(

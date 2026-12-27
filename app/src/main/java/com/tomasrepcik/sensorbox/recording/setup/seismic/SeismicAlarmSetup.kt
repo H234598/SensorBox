@@ -1,4 +1,4 @@
-package com.tomasrepcik.sensorbox.recording.setup
+package com.tomasrepcik.sensorbox.recording.setup.seismic
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,10 +17,17 @@ import androidx.compose.ui.unit.dp
 import com.tomasrepcik.sensorbox.R
 import com.tomasrepcik.sensorbox.design.SensorBoxSettingsDivider
 import com.tomasrepcik.sensorbox.recording.RecordingState
+import com.tomasrepcik.sensorbox.recording.setup.RecordingSetupIntent
 
 @Composable
 internal fun SeismicAlarmSetup(state: RecordingState, onIntent: (RecordingSetupIntent) -> Unit) {
     val editable = !state.isStarting && !state.isUpdatingSeismicAudio
+    val supportingMessage = if (state.hasInvalidSeismicThreshold) {
+        R.string.seismic_alarm_invalid_threshold
+    } else {
+        R.string.seismic_alarm_description
+    }
+    val alarmSource = if (state.hasCustomSeismicAudio) R.string.seismic_alarm_custom else R.string.seismic_alarm_system
     Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         OutlinedTextField(
             value = state.seismicThresholdInput,
@@ -28,19 +35,13 @@ internal fun SeismicAlarmSetup(state: RecordingState, onIntent: (RecordingSetupI
             modifier = Modifier.fillMaxWidth(),
             enabled = editable,
             label = { Text(stringResource(R.string.seismic_alarm_threshold)) },
-            supportingText = {
-                Text(stringResource(if (state.hasInvalidSeismicThreshold) {
-                    R.string.seismic_alarm_invalid_threshold
-                } else {
-                    R.string.seismic_alarm_description
-                }))
-            },
+            supportingText = { Text(stringResource(supportingMessage)) },
             isError = state.hasInvalidSeismicThreshold,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             singleLine = true,
         )
         Text(
-            stringResource(if (state.hasCustomSeismicAudio) R.string.seismic_alarm_custom else R.string.seismic_alarm_system),
+            stringResource(alarmSource),
             style = MaterialTheme.typography.bodyMedium,
         )
         TextButton(onClick = { onIntent(RecordingSetupIntent.ChooseSeismicAudio) }, enabled = editable) {

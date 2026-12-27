@@ -1,0 +1,15 @@
+<resources>
+    <string name="sql_station_title">SQL logging</string>
+    <string name="sql_station_disabled">Upload paused or not configured</string>
+    <string name="sql_station_waiting">Enabled. Waiting for the first upload</string>
+    <string name="sql_station_delivered">Destination confirmed the last upload</string>
+    <string name="sql_station_connection_error">Connection failed. Upload will retry</string>
+    <string name="sql_station_http_error">Server returned HTTP %1$d. Upload will retry</string>
+    <string name="sql_station_description">New recordings of the accelerometer also go to your SQL destination. Pending uploads stay on this phone until the server confirms receipt.</string>
+    <string name="sql_station_endpoint">HTTPS receiver URL</string>
+    <string name="sql_station_id">Station ID</string>
+    <string name="sql_station_token">Station token</string>
+    <string name="sql_station_invalid">Check the HTTPS URL, station ID and token. Leave the token blank to keep it for the same destination.</string>
+    <string name="sql_station_enable">Enable</string>
+    <string name="sql_station_pause">Pause upload</string>
+</resources>
