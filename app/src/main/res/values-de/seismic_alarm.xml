@@ -1,0 +1,9 @@
+<resources>
+    <string name="seismic_alarm_threshold">Erschütterungsschwelle (m/s²)</string>
+    <string name="seismic_alarm_description">Ein leeres Feld schaltet den Alarm aus. Die Schwelle gilt für die gefilterte Beschleunigung über alle drei Achsen.</string>
+    <string name="seismic_alarm_invalid_threshold">Gib einen Wert von 0,0001 bis 100 m/s² ein.</string>
+    <string name="seismic_alarm_custom">Gespeicherte Audiodatei ausgewählt</string>
+    <string name="seismic_alarm_system">Systemalarmton ausgewählt</string>
+    <string name="seismic_alarm_choose_file">Audiodatei wählen</string>
+    <string name="seismic_alarm_reset_file">Systemalarmton verwenden</string>
+</resources>

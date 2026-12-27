@@ -48,7 +48,9 @@ internal fun RecordingSetupTopBar(
                 onClick = { onIntent(RecordingSetupIntent.StartRecording) },
                 modifier = Modifier.fillMaxWidth(),
                 enabled =
-                state.recordingArchivePath != null && sourceCount > 0 && !state.isStarting && !state.isSyncingWatch,
+                state.recordingArchivePath != null && sourceCount > 0 &&
+                    !state.isStarting && !state.isSyncingWatch && !state.isUpdatingSeismicAudio &&
+                    !state.hasInvalidSeismicThreshold,
                 loading = state.isStarting,
             )
         }

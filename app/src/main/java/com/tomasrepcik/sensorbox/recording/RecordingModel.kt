@@ -1,5 +1,6 @@
 package com.tomasrepcik.sensorbox.recording
 
+import android.hardware.Sensor
 import com.tomasrepcik.sensorbox.core.failure.AppErrorCode
 import com.tomasrepcik.sensorbox.core.preferences.AppPreferences
 import com.tomasrepcik.sensorbox.recording.preview.GpsPreviewData
@@ -40,6 +41,9 @@ data class RecordingState(
     val durationSeconds: Int = 0,
     val notes: String = "",
     val alarmOffsets: String = "",
+    val seismicThresholdInput: String = "",
+    val hasCustomSeismicAudio: Boolean = false,
+    val isUpdatingSeismicAudio: Boolean = false,
     val activityRecognition: Boolean = false,
     val activityRecognitionPeriodSeconds: Int = 30,
     val significantMotion: Boolean = false,
@@ -56,6 +60,16 @@ data class RecordingState(
     val gpsPreview: GpsPreviewData = GpsPreviewData(hasPermission = false),
     val sensorPreview: SensorPreviewData = SensorPreviewData(isAvailable = true),
 ) {
+    val seismicThreshold: Double?
+        get() = seismicThresholdInput.trim().replace(',', '.').toDoubleOrNull()
+            ?.takeIf { it.isFinite() && it in 0.0001..100.0 }
+
+    val hasInvalidSeismicThreshold: Boolean
+        get() = hasSeismicAccelerometer && seismicThresholdInput.isNotBlank() && seismicThreshold == null
+
+    val hasSeismicAccelerometer: Boolean
+        get() = Sensor.TYPE_ACCELEROMETER in selectedSensorIds
+
     fun toRecordingSetup() = RecordingSetup(
         sensorIds = selectedSensorIds,
         includesGps = includesGps,
@@ -71,6 +85,7 @@ data class RecordingState(
         notes = notes.lines().map(String::trim).filter(String::isNotEmpty),
         alarmOffsetsSeconds = alarmOffsets.split(',', ';', ' ')
             .mapNotNull(String::toIntOrNull).filter { it >= 0 },
+        seismicThreshold = seismicThreshold?.takeIf { hasSeismicAccelerometer },
         activityRecognition = activityRecognition,
         activityRecognitionPeriodSeconds = activityRecognitionPeriodSeconds,
         significantMotion = significantMotion,

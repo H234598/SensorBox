@@ -22,6 +22,7 @@ data class RecordingSetup(
     val activityRecognition: Boolean = false,
     val activityRecognitionPeriodSeconds: Int = 30,
     val significantMotion: Boolean = false,
+    val seismicThreshold: Double? = null,
 ) {
     fun toRecordingRequest(sessionId: String, folderName: String) = RecordingRequest(
         sessionId = sessionId,
@@ -42,6 +43,7 @@ data class RecordingSetup(
         activityRecognition = activityRecognition,
         activityRecognitionPeriodSeconds = activityRecognitionPeriodSeconds,
         significantMotion = significantMotion,
+        seismicThreshold = seismicThreshold,
     )
 
     private companion object {

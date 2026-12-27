@@ -16,6 +16,10 @@ sealed interface RecordingSetupIntent {
     data class SetDuration(val seconds: Int) : RecordingSetupIntent
     data class SetNotes(val value: String) : RecordingSetupIntent
     data class SetAlarmOffsets(val value: String) : RecordingSetupIntent
+    data class SetSeismicThreshold(val value: String) : RecordingSetupIntent
+    data class SetSeismicAudioState(val hasCustomAudio: Boolean, val updating: Boolean = false) : RecordingSetupIntent
+    data object ChooseSeismicAudio : RecordingSetupIntent
+    data object UseSystemSeismicAudio : RecordingSetupIntent
     data class SetActivityRecognition(val enabled: Boolean) : RecordingSetupIntent
     data class SetActivityRecognitionPeriod(val seconds: Int) : RecordingSetupIntent
     data class SetSignificantMotionRecording(val enabled: Boolean) : RecordingSetupIntent
@@ -29,6 +33,8 @@ sealed interface RecordingSetupIntent {
 
 sealed interface RecordingSetupEffect : RecordingScreenEffect {
     data object PickRecordingArchive : RecordingSetupEffect
+    data object PickSeismicAudio : RecordingSetupEffect
+    data object UseSystemSeismicAudio : RecordingSetupEffect
     data class RequestPermissions(val permissions: Set<String>) : RecordingSetupEffect
 }
 
@@ -48,6 +54,13 @@ object RecordingSetupReducer {
 
         is RecordingSetupIntent.SetAlarmOffsets -> state.copy(alarmOffsets = intent.value)
 
+        is RecordingSetupIntent.SetSeismicThreshold -> state.copy(seismicThresholdInput = intent.value)
+
+        is RecordingSetupIntent.SetSeismicAudioState -> state.copy(
+            hasCustomSeismicAudio = intent.hasCustomAudio,
+            isUpdatingSeismicAudio = intent.updating,
+        )
+
         is RecordingSetupIntent.SetActivityRecognition -> state.copy(activityRecognition = intent.enabled)
 
         is RecordingSetupIntent.SetActivityRecognitionPeriod -> state.copy(
@@ -57,6 +70,8 @@ object RecordingSetupReducer {
         is RecordingSetupIntent.SetSignificantMotionRecording -> state.copy(significantMotion = intent.enabled)
 
         RecordingSetupIntent.ChooseRecordingArchive,
+        RecordingSetupIntent.ChooseSeismicAudio,
+        RecordingSetupIntent.UseSystemSeismicAudio,
         RecordingSetupIntent.StartRecording,
         is RecordingSetupIntent.SetSamplingPeriod,
         is RecordingSetupIntent.SetStopOnLowBattery,

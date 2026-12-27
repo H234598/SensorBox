@@ -75,6 +75,12 @@ class RecordingSetupViewModel @Inject constructor(
             RecordingSetupIntent.ChooseRecordingArchive ->
                 mutableEffects.trySend(RecordingSetupEffect.PickRecordingArchive)
 
+            RecordingSetupIntent.ChooseSeismicAudio ->
+                mutableEffects.trySend(RecordingSetupEffect.PickSeismicAudio)
+
+            RecordingSetupIntent.UseSystemSeismicAudio ->
+                mutableEffects.trySend(RecordingSetupEffect.UseSystemSeismicAudio)
+
             else -> mutableState.value = RecordingSetupReducer.reduce(state.value, intent)
         }
     }
@@ -157,7 +163,7 @@ class RecordingSetupViewModel @Inject constructor(
 
     @Suppress("ReturnCount")
     private fun startRecording() {
-        if (state.value.isStarting) return
+        if (state.value.isStarting || state.value.isUpdatingSeismicAudio || state.value.hasInvalidSeismicThreshold) return
         val request = state.value.toRecordingSetup()
         if (!request.hasAnySource()) {
             showMessage(RecordingMessage.PICK_AT_LEAST_ONE_SOURCE, AppErrorCode.VALIDATION)

@@ -1,5 +1,6 @@
 package com.tomasrepcik.sensorbox.recordinghost.sources.sensor
 
+import android.hardware.Sensor
 import android.hardware.SensorManager
 import com.tomasrepcik.sensorbox.core.failure.AppError
 import com.tomasrepcik.sensorbox.core.failure.AppErrorCode
@@ -22,6 +23,7 @@ internal class SensorRecording(
     private val diagnosticLogger: DiagnosticLogger,
     private val sensorManager: SensorManager? = null,
     private val onStopped: (List<SensorFileStats>) -> Unit = {},
+    private val seismicAlarm: SeismicAlarm? = null,
 ) {
     private val holders = mutableListOf<SensorHolder>()
     private val mutableFailures = MutableSharedFlow<AppError>(replay = 1)
@@ -61,7 +63,12 @@ internal class SensorRecording(
             fileName = spec.fileName,
             useInternalStorage = useInternalStorage,
         ).map { output ->
-            SensorHolder(spec, output, diagnosticLogger) { error -> mutableFailures.tryEmit(error) }
+            val detector = seismicAlarm?.takeIf { sensorType == Sensor.TYPE_ACCELEROMETER }
+            SensorHolder(
+                spec, output, diagnosticLogger,
+                onFailure = { error -> mutableFailures.tryEmit(error) },
+                onSample = detector?.let { it::onSample },
+            )
         }
     }
 
@@ -102,8 +109,16 @@ internal class SensorRecording(
     }
 
     private suspend fun save(): AppResult<Unit> {
+        val playbackStarts = seismicAlarm?.stop().orEmpty()
         val results = holders.map { it.close() }
-        onStopped(holders.map(SensorHolder::stats))
+        onStopped(holders.map { holder ->
+            val stats = holder.stats()
+            if (holder.spec.type == Sensor.TYPE_ACCELEROMETER) {
+                stats.copy(seismicAlarmStartsNanos = playbackStarts)
+            } else {
+                stats
+            }
+        })
         holders.clear()
         return results.combineAppResults(AppErrorCode.RECORDING, "Save sensors")
     }

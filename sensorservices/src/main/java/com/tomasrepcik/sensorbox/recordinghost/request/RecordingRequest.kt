@@ -22,6 +22,7 @@ data class RecordingRequest(
     val activityRecognition: Boolean = false,
     val activityRecognitionPeriodSeconds: Int = 30,
     val significantMotion: Boolean = false,
+    val seismicThreshold: Double? = null,
 ) {
     val requiresWakeLock: Boolean
         get() = useWakeLock || sensorIds.isNotEmpty()
@@ -51,6 +52,8 @@ data class RecordingRequest(
                 30,
             ).coerceAtLeast(1),
             significantMotion = intent.getBooleanExtra(RecordingService.SIGNIFICANT_MOTION, false),
+            seismicThreshold = intent.getDoubleExtra(RecordingService.SEISMIC_THRESHOLD, 0.0)
+                .takeIf { it.isFinite() && it > 0.0 },
         )
     }
 }

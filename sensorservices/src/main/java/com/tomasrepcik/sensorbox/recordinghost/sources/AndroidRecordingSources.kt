@@ -2,6 +2,7 @@ package com.tomasrepcik.sensorbox.recordinghost.sources
 
 import android.content.Context
 import android.content.pm.PackageManager
+import android.hardware.Sensor
 import android.hardware.SensorManager
 import com.google.android.gms.location.LocationServices
 import com.tomasrepcik.sensorbox.core.failure.AppResult
@@ -14,6 +15,7 @@ import com.tomasrepcik.sensorbox.recordinghost.sources.activity.AndroidActivityR
 import com.tomasrepcik.sensorbox.recordinghost.sources.gps.GPSHandler
 import com.tomasrepcik.sensorbox.recordinghost.sources.gps.GpsRecording
 import com.tomasrepcik.sensorbox.recordinghost.sources.gps.GpsRecordingSource
+import com.tomasrepcik.sensorbox.recordinghost.sources.sensor.SeismicAlarm
 import com.tomasrepcik.sensorbox.recordinghost.sources.sensor.SensorRecording
 import com.tomasrepcik.sensorbox.recordinghost.sources.sensor.SensorRecordingSource
 import com.tomasrepcik.sensorbox.recordinghost.sources.sessionmetadata.SessionMetadataRecordingSource
@@ -46,6 +48,8 @@ internal class AndroidRecordingSources(
                 diagnosticLogger = diagnosticLogger,
                 sensorManager = sensorManager,
                 onStopped = sessionMetadata::recordSensorStats,
+                seismicAlarm = request.seismicThreshold?.takeIf { Sensor.TYPE_ACCELEROMETER in request.sensorIds }
+                    ?.let { SeismicAlarm(context, it, diagnosticLogger) },
             ),
         ),
         GpsRecordingSource(

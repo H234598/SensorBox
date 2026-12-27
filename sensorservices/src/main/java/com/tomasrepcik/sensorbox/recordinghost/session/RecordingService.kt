@@ -84,6 +84,7 @@ class RecordingService : Service() {
         const val GPS = "GPS_MEASURE"
         const val STOP_ON_LOW_BATTERY = "STOP_ON_LOW_BATTERY"
         const val USE_WAKE_LOCK = "USE_WAKE_LOCK"
+        const val SEISMIC_THRESHOLD = "SEISMIC_THRESHOLD"
         const val GPS_INTERVAL_SECONDS = "GPS_INTERVAL_SECONDS"
         const val GPS_DISTANCE_METERS = "GPS_DISTANCE_METERS"
         const val DURATION_MILLIS = "DURATION_MILLIS"

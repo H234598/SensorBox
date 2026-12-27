@@ -49,6 +49,12 @@ This is a revamp of the previous SensorBox app after several years. The project 
 - Writes measurements to a folder selected through Android's system folder picker
 - Adds metadata and annotations to recording sessions
 
+## Local vibration alarm
+
+Select the phone's accelerometer and open the recording setup. Enter a threshold in m/s² and optionally choose an audio file. The app copies the file to private storage for offline playback. With no custom file it plays the Android alarm sound. An empty threshold disables the alarm for the recording.
+
+The threshold uses filtered acceleration from all three axes. The CSV still contains the original samples in m/s². When the recording stops normally, `extra.json` contains the configured threshold and the sensor timestamps associated with playback starts. Measure the noise floor on a firmly mounted phone before choosing the threshold for a site.
+
 ## How it is built
 
 SensorBox uses feature-first modules and a pragmatic MVI flow:

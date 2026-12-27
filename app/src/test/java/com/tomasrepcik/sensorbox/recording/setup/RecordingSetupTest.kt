@@ -1,7 +1,9 @@
 package com.tomasrepcik.sensorbox.recording.setup
 
 import android.hardware.SensorManager
+import com.tomasrepcik.sensorbox.recording.RecordingState
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class RecordingSetupTest {
@@ -21,6 +23,7 @@ class RecordingSetupTest {
             activityRecognition = true,
             activityRecognitionPeriodSeconds = 60,
             significantMotion = true,
+            seismicThreshold = 0.125,
         )
 
         val launch = request.toRecordingRequest("session-1", "folder")
@@ -34,6 +37,7 @@ class RecordingSetupTest {
         assertEquals(listOf(5), launch.alarmOffsetsSeconds)
         assertEquals(true, launch.activityRecognition)
         assertEquals(true, launch.significantMotion)
+        assertEquals(0.125, launch.seismicThreshold)
     }
 
     @Test
@@ -52,5 +56,13 @@ class RecordingSetupTest {
             SensorManager.SENSOR_DELAY_FASTEST,
             request.toRecordingRequest("session-1", "folder").sensorSamplingPeriod,
         )
+    }
+
+    @Test
+    fun `Given a decimal threshold When the phone accelerometer is selected Then the alarm is enabled`() {
+        val setup = RecordingState(selectedSensorIds = setOf(1), seismicThresholdInput = "0,125")
+
+        assertEquals(0.125, setup.toRecordingSetup().seismicThreshold)
+        assertNull(setup.copy(selectedSensorIds = emptySet()).toRecordingSetup().seismicThreshold)
     }
 }

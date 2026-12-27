@@ -50,6 +50,7 @@ private fun LazyListScope.measurementDetailsSetupItems(
     item { MeasurementNameSetup(state, onIntent) }
     item { NotesSetup(state, onIntent) }
     item { AlarmsSetup(state, onIntent) }
+    if (state.hasSeismicAccelerometer) item { SeismicAlarmSetup(state, onIntent) }
 }
 
 private fun LazyListScope.timingSetupItems(state: RecordingState, onIntent: (RecordingSetupIntent) -> Unit) {

@@ -29,6 +29,7 @@ class RecordingIntentFactory @Inject constructor(
         putExtra(RecordingService.ACTIVITY_RECOGNITION, request.activityRecognition)
         putExtra(RecordingService.ACTIVITY_RECOGNITION_PERIOD_SECONDS, request.activityRecognitionPeriodSeconds)
         putExtra(RecordingService.SIGNIFICANT_MOTION, request.significantMotion)
+        request.seismicThreshold?.let { putExtra(RecordingService.SEISMIC_THRESHOLD, it) }
     }
 
     fun newFolderName(customName: String = ""): String {

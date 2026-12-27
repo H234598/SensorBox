@@ -18,6 +18,7 @@ data class RecordingDraft(
     val activityRecognition: Boolean = false,
     val activityRecognitionPeriodSeconds: Int = 30,
     val significantMotion: Boolean = false,
+    val seismicThresholdInput: String = "",
 )
 
 fun RecordingState.withDraft(draft: RecordingDraft): RecordingState = copy(
@@ -35,6 +36,7 @@ fun RecordingState.withDraft(draft: RecordingDraft): RecordingState = copy(
     activityRecognition = draft.activityRecognition,
     activityRecognitionPeriodSeconds = draft.activityRecognitionPeriodSeconds,
     significantMotion = draft.significantMotion,
+    seismicThresholdInput = draft.seismicThresholdInput,
 )
 
 fun RecordingState.toDraft() = RecordingDraft(
@@ -52,4 +54,5 @@ fun RecordingState.toDraft() = RecordingDraft(
     activityRecognition = activityRecognition,
     activityRecognitionPeriodSeconds = activityRecognitionPeriodSeconds,
     significantMotion = significantMotion,
+    seismicThresholdInput = seismicThresholdInput,
 )

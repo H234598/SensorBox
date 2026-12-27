@@ -1,0 +1,9 @@
+<resources>
+    <string name="seismic_alarm_threshold">Vibration alarm threshold (m/s²)</string>
+    <string name="seismic_alarm_description">Leave blank to turn off. The threshold uses filtered acceleration across all three axes.</string>
+    <string name="seismic_alarm_invalid_threshold">Enter a value from 0.0001 to 100 m/s².</string>
+    <string name="seismic_alarm_custom">Using the saved audio file</string>
+    <string name="seismic_alarm_system">Using the system alarm sound</string>
+    <string name="seismic_alarm_choose_file">Choose audio file</string>
+    <string name="seismic_alarm_reset_file">Use system alarm sound</string>
+</resources>

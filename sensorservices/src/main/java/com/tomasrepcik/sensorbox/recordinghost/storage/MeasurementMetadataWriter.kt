@@ -84,6 +84,7 @@ internal class MeasurementMetadataWriter(
                 sensorFiles = sensorStats,
                 activityRecognition = active.activityRecognition,
                 significantMotion = active.significantMotion,
+                seismicThreshold = active.seismicThreshold,
             )
         }
         return metadataResult.flatMap { metadata ->
@@ -163,6 +164,7 @@ internal data class MeasurementMetadata(
     val sensorFiles: List<SensorFileStats>,
     val activityRecognition: Boolean,
     val significantMotion: Boolean,
+    val seismicThreshold: Double? = null,
 )
 
 @Serializable

@@ -27,6 +27,7 @@ internal class SensorHolder(
     outputStream: OutputStream,
     private val diagnosticLogger: DiagnosticLogger,
     private val onFailure: (AppError) -> Unit,
+    private val onSample: ((SensorSample) -> Unit)? = null,
 ) : SensorEventListener {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val samples = Channel<SensorSample>(capacity = SAMPLE_BUFFER_CAPACITY)
@@ -39,13 +40,13 @@ internal class SensorHolder(
     private val writerJob = scope.async { writeSamples() }
 
     override fun onSensorChanged(event: SensorEvent) {
-        record(
-            SensorSample(
-                sensorTimestampNanos = event.timestamp,
-                values = event.values.copyOf(spec.axisCount),
-                accuracy = event.accuracy,
-            ),
+        val sample = SensorSample(
+            sensorTimestampNanos = event.timestamp,
+            values = event.values.copyOf(spec.axisCount),
+            accuracy = event.accuracy,
         )
+        record(sample)
+        onSample?.invoke(sample)
     }
 
     internal fun record(sample: SensorSample) {
@@ -132,4 +133,5 @@ internal data class SensorFileStats(
     val writtenSamples: Long,
     val droppedSamples: Long,
     val failureOperation: String?,
+    val seismicAlarmStartsNanos: List<Long> = emptyList(),
 )
