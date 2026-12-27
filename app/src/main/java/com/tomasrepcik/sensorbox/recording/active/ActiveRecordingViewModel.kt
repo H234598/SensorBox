@@ -44,6 +44,7 @@ class ActiveRecordingViewModel @Inject constructor(
     fun accept(intent: ActiveRecordingIntent) {
         when (intent) {
             ActiveRecordingIntent.StopRecording -> stopRecording()
+            ActiveRecordingIntent.MarkSeismicEvent -> recording.markSeismicEvent().showFailure()
             is ActiveRecordingIntent.AddAnnotation -> recording.annotate(intent.text).showFailure()
         }
     }

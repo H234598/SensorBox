@@ -1,0 +1,14 @@
+<resources>
+    <string name="seismic_station_enter">Station im Vollbild</string>
+    <string name="seismic_station_leave">Aufnahme ansehen</string>
+    <string name="seismic_station_mark">Erschütterung markieren</string>
+    <string name="seismic_last_mark">Letzte Markierung · %1$.2f m/s²</string>
+    <string name="seismic_log_title">Erschütterungsprotokoll</string>
+    <string name="seismic_log_marked">Markierungen</string>
+    <string name="seismic_log_all">Alle Ereignisse</string>
+    <string name="seismic_log_empty">Noch keine Einträge</string>
+    <string name="seismic_log_export">CSV exportieren</string>
+    <string name="seismic_log_export_failed">Das Erschütterungsprotokoll konnte nicht gespeichert werden.</string>
+    <string name="seismic_log_marked_one">Markiert · %1$.2f m/s²</string>
+    <string name="seismic_log_threshold">Schwelle erreicht · %1$.2f m/s²</string>
+</resources>

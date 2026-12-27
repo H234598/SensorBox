@@ -14,6 +14,7 @@ import com.tomasrepcik.sensorbox.recording.setup.BatteryOptimizationSetting
 import com.tomasrepcik.sensorbox.recording.setup.CpuWakeLockSetting
 import com.tomasrepcik.sensorbox.recording.setup.GpsSettings
 import com.tomasrepcik.sensorbox.recording.setup.ScreenAwakeSetting
+import com.tomasrepcik.sensorbox.recording.station.SeismicLogButton
 import com.tomasrepcik.sensorbox.settings.sql.SqlStationSettingRoot
 
 @Composable
@@ -61,6 +62,7 @@ private fun LazyListScope.recordingSettingsItems(state: SettingsState, onIntent:
     item { CpuWakeLockSetting(state, onIntent) }
     item { ScreenAwakeSetting(state, onIntent) }
     item { SqlStationSettingRoot() }
+    item { SeismicLogButton() }
 }
 
 private fun LazyListScope.locationSettingsItems(state: SettingsState, onIntent: (SettingsIntent) -> Unit) {

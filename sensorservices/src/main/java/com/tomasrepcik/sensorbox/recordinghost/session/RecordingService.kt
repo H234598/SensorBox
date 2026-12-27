@@ -39,6 +39,8 @@ class RecordingService : Service() {
         when (intent?.action) {
             ACTION_STOP_RECORDING -> hostSession?.requestStop(RecordingStopReason.USER_REQUEST)
 
+            ACTION_MARK_SEISMIC_EVENT -> hostSession?.markSeismicEvent()
+
             ACTION_ANNOTATE -> hostSession?.annotate(
                 intent.getLongExtra(ANNOTATION_TIME, epochClock.nowMillis()),
                 intent.getStringExtra(ANNOTATION_TEXT).orEmpty(),
@@ -94,6 +96,7 @@ class RecordingService : Service() {
         const val ACTIVITY_RECOGNITION_PERIOD_SECONDS = "ACTIVITY_RECOGNITION_PERIOD_SECONDS"
         const val SIGNIFICANT_MOTION = "SIGNIFICANT_MOTION"
         const val ACTION_ANNOTATE = "com.tomasrepcik.sensorbox.action.ANNOTATE_MEASUREMENT"
+        const val ACTION_MARK_SEISMIC_EVENT = "com.tomasrepcik.sensorbox.action.MARK_SEISMIC_EVENT"
         const val ANNOTATION_TIME = "ANNOTATION_TIME"
         const val ANNOTATION_TEXT = "ANNOTATION_TEXT"
         const val ACTION_STOP_RECORDING = "com.tomasrepcik.sensorbox.action.STOP_RECORDING"

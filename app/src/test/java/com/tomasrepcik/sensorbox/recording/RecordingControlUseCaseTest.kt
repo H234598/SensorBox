@@ -229,6 +229,8 @@ private class FakePhoneRecordingController : PhoneRecordingController {
         annotationTimeMillis = timestampMillis
         return AppResult.success(Unit)
     }
+
+    override fun markSeismicEvent(): AppResult<Unit> = AppResult.success(Unit)
 }
 
 private class FakeRecordingCommandSender : RecordingCommandSender {

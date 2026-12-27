@@ -1,0 +1,7 @@
+define SensorBox_S3 MQTT2_DEVICE
+attr SensorBox_S3 IODev MQTT
+attr SensorBox_S3 room SensorBox
+attr SensorBox_S3 readingList sensorbox/station01/event:.* { +{ %{json2nameValue($EVENT)}, event_json => $EVENT } }
+attr SensorBox_S3 event-on-change-reading .*
+define SensorBox_S3_Log FileLog ./log/SensorBox_S3-%Y-%m.log SensorBox_S3:event_json:.*
+attr SensorBox_S3_Log room SensorBox

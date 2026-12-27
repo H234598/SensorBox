@@ -1,0 +1,20 @@
+[Unit]
+Description=Deliver SensorBox threshold events to FHEM MQTT
+After=network-online.target mosquitto.service
+Wants=network-online.target mosquitto.service
+
+[Service]
+User=sensorbox-mqtt
+Group=sensorbox-mqtt
+ExecStart=/usr/bin/python3 /usr/local/lib/sensorbox-mqtt/relay.py
+LoadCredential=db_password:/etc/sensorbox-mqtt/db_password
+LoadCredential=mqtt_password:/etc/sensorbox-mqtt/mqtt_password
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

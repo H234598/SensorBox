@@ -26,6 +26,8 @@ interface RecordingControlUseCase {
     suspend fun stop(): AppResult<Unit>
 
     fun annotate(text: String): AppResult<Unit>
+
+    fun markSeismicEvent(): AppResult<Unit>
 }
 
 interface PhoneRecordingSessionControl {
@@ -95,6 +97,8 @@ class DefaultRecordingControlUseCase @Inject constructor(
     }
 
     override fun annotate(text: String): AppResult<Unit> = phoneRecording.annotate(text, clock.nowMillis())
+
+    override fun markSeismicEvent(): AppResult<Unit> = phoneRecording.markSeismicEvent()
 
     override suspend fun onAutomaticPhoneStop(sessionId: String, reason: WearStopReason): AppResult<Unit> {
         val active = state.activeRecording()

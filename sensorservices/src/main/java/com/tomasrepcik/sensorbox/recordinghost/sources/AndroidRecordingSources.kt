@@ -22,6 +22,7 @@ import com.tomasrepcik.sensorbox.recordinghost.sources.sessionmetadata.SessionMe
 import com.tomasrepcik.sensorbox.recordinghost.sources.significantmotion.SignificantMotionRecording
 import com.tomasrepcik.sensorbox.recordinghost.sources.significantmotion.SignificantMotionRecordingSource
 import com.tomasrepcik.sensorbox.recordinghost.sql.SqlSampleSink
+import com.tomasrepcik.sensorbox.recordinghost.station.SeismicStation
 import com.tomasrepcik.sensorbox.recordinghost.storage.MeasurementStorage
 
 internal class AndroidRecordingSources(
@@ -33,6 +34,24 @@ internal class AndroidRecordingSources(
 ) {
     private val sensorManager = context.getSystemService(SensorManager::class.java)
     private val isWatch = context.packageManager.hasSystemFeature(PackageManager.FEATURE_WATCH)
+    private val phoneAccelerometer = Sensor.TYPE_ACCELEROMETER in request.sensorIds && !isWatch
+    private val seismicAlarm = if (phoneAccelerometer && request.seismicThreshold != null) {
+        SeismicAlarm(context, diagnosticLogger)
+    } else {
+        null
+    }
+    private val seismicStation = if (phoneAccelerometer) {
+        SeismicStation(
+            context.applicationContext,
+            request.sessionId,
+            request.seismicThreshold,
+            clock,
+            diagnosticLogger,
+            playAlarm = { seismicAlarm?.trigger(it) },
+        )
+    } else {
+        null
+    }
     private val sessionMetadata = SessionMetadataRecordingSource(
         request,
         storage,
@@ -50,9 +69,9 @@ internal class AndroidRecordingSources(
                 diagnosticLogger = diagnosticLogger,
                 sensorManager = sensorManager,
                 onStopped = sessionMetadata::recordSensorStats,
-                seismicAlarm = request.seismicThreshold?.takeIf { Sensor.TYPE_ACCELEROMETER in request.sensorIds }
-                    ?.let { SeismicAlarm(context, it, diagnosticLogger) },
-                sqlSink = if (Sensor.TYPE_ACCELEROMETER in request.sensorIds && !isWatch) {
+                seismicAlarm = seismicAlarm,
+                seismicStation = seismicStation,
+                sqlSink = if (phoneAccelerometer) {
                     SqlSampleSink.create(context.applicationContext, diagnosticLogger, clock, request.sessionId)
                 } else {
                     null
@@ -77,4 +96,8 @@ internal class AndroidRecordingSources(
     fun annotate(timestampMillis: Long, text: String): AppResult<Unit> = sessionMetadata.annotate(timestampMillis, text)
 
     fun playAlarm(): AppResult<Unit> = sessionMetadata.playAlarm()
+
+    fun markSeismicEvent() {
+        seismicStation?.mark()
+    }
 }

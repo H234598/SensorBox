@@ -6,6 +6,7 @@ import com.tomasrepcik.sensorbox.recording.session.RecordingSessionState
 
 sealed interface ActiveRecordingIntent {
     data object StopRecording : ActiveRecordingIntent
+    data object MarkSeismicEvent : ActiveRecordingIntent
     data class AddAnnotation(val text: String) : ActiveRecordingIntent
 }
 

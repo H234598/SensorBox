@@ -586,4 +586,6 @@ private class FakeRecordingWorkflow : RecordingControlUseCase {
     override suspend fun stop(): AppResult<Unit> = AppResult.success(Unit)
 
     override fun annotate(text: String): AppResult<Unit> = AppResult.success(Unit)
+
+    override fun markSeismicEvent(): AppResult<Unit> = AppResult.success(Unit)
 }

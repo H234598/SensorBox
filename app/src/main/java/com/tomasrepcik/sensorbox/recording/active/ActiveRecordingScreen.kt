@@ -22,6 +22,7 @@ fun ActiveRecordingScreen(
     state: RecordingState,
     onIntent: (ActiveRecordingIntent) -> Unit,
     modifier: Modifier = Modifier,
+    stationControl: @Composable () -> Unit = {},
 ) {
     val session = state.session as? RecordingSessionState.Running ?: return
     Column(modifier.fillMaxSize()) {
@@ -33,6 +34,7 @@ fun ActiveRecordingScreen(
                 .padding(horizontal = 24.dp),
         ) {
             RecordingTimer(state.elapsedSeconds, session.folderName)
+            stationControl()
             SensorBoxSettingsDivider()
             RecordingSummary(state, session)
             SensorBoxSettingsSection(stringResource(R.string.recording_annotations_category))

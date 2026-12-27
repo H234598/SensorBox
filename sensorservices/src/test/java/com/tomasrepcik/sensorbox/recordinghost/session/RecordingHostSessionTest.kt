@@ -207,6 +207,8 @@ private class FakeRecordingSessionExecution : RecordingSessionExecution {
 
     override fun playAlarm(): AppResult<Unit> = AppResult.success(Unit)
 
+    override fun markSeismicEvent() = Unit
+
     fun emit(event: RecordingEvent) {
         mutableEvents.tryEmit(event)
     }

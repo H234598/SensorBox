@@ -14,12 +14,7 @@ import com.tomasrepcik.sensorbox.core.failure.appResult
 import com.tomasrepcik.sensorbox.core.failure.toDiagnosticEvent
 import kotlinx.coroutines.CompletableDeferred
 
-internal class SeismicAlarm(
-    private val context: Context,
-    threshold: Double,
-    private val diagnosticLogger: DiagnosticLogger,
-) {
-    private val detector = SeismicThreshold(threshold)
+internal class SeismicAlarm(private val context: Context, private val diagnosticLogger: DiagnosticLogger) {
     private val lock = Any()
     private var handler: Handler? = null
 
@@ -30,13 +25,13 @@ internal class SeismicAlarm(
     private var player: MediaPlayer? = null
 
     // SensorManager delivers events on the main looper when no handler is passed.
-    fun onSample(sample: SensorSample) {
-        if (stopped || !detector.crossed(sample.sensorTimestampNanos, sample.values)) return
+    fun trigger(timestampNanos: Long) {
+        if (stopped) return
         synchronized(lock) {
             if (stopped) return
             val playback = handler ?: startPlaybackThread().also { handler = it }
             playback.post {
-                if (!stopped && player == null) play(sample.sensorTimestampNanos)
+                if (!stopped && player == null) play(timestampNanos)
             }
         }
     }

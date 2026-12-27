@@ -1,0 +1,14 @@
+<resources>
+    <string name="seismic_station_enter">Station fullscreen</string>
+    <string name="seismic_station_leave">Recording details</string>
+    <string name="seismic_station_mark">Mark vibration</string>
+    <string name="seismic_last_mark">Last mark · %1$.2f m/s²</string>
+    <string name="seismic_log_title">Vibration log</string>
+    <string name="seismic_log_marked">Marks</string>
+    <string name="seismic_log_all">All events</string>
+    <string name="seismic_log_empty">No entries yet</string>
+    <string name="seismic_log_export">Export CSV</string>
+    <string name="seismic_log_export_failed">The vibration log could not be saved.</string>
+    <string name="seismic_log_marked_one">Marked · %1$.2f m/s²</string>
+    <string name="seismic_log_threshold">Threshold reached · %1$.2f m/s²</string>
+</resources>

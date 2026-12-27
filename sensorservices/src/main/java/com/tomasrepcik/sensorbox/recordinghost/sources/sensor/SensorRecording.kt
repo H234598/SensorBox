@@ -14,6 +14,7 @@ import com.tomasrepcik.sensorbox.recordinghost.sources.sensor.SensorFileStats
 import com.tomasrepcik.sensorbox.recordinghost.sources.sensor.SensorHolder
 import com.tomasrepcik.sensorbox.recordinghost.sources.sensor.SensorSpec
 import com.tomasrepcik.sensorbox.recordinghost.sql.SqlSampleSink
+import com.tomasrepcik.sensorbox.recordinghost.station.SeismicStation
 import com.tomasrepcik.sensorbox.recordinghost.storage.MeasurementStorage
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -26,6 +27,7 @@ internal class SensorRecording(
     private val onStopped: (List<SensorFileStats>) -> Unit = {},
     private val seismicAlarm: SeismicAlarm? = null,
     private val sqlSink: SqlSampleSink? = null,
+    private val seismicStation: SeismicStation? = null,
 ) {
     private val holders = mutableListOf<SensorHolder>()
     private val mutableFailures = MutableSharedFlow<AppError>(replay = 1)
@@ -65,13 +67,13 @@ internal class SensorRecording(
             fileName = spec.fileName,
             useInternalStorage = useInternalStorage,
         ).map { output ->
-            val detector = seismicAlarm?.takeIf { sensorType == Sensor.TYPE_ACCELEROMETER }
+            val station = seismicStation?.takeIf { sensorType == Sensor.TYPE_ACCELEROMETER }
             SensorHolder(
                 spec,
                 output,
                 diagnosticLogger,
                 onFailure = { error -> mutableFailures.tryEmit(error) },
-                onSample = detector?.let { it::onSample },
+                onSample = station?.let { it::onSample },
                 sqlSink = sqlSink?.takeIf { sensorType == Sensor.TYPE_ACCELEROMETER },
             )
         }
@@ -115,6 +117,7 @@ internal class SensorRecording(
 
     private suspend fun save(): AppResult<Unit> {
         val playbackStarts = seismicAlarm?.stop().orEmpty()
+        seismicStation?.stop()
         val results = holders.map { it.close() }
         val stats = holders.map { holder ->
             val fileStats = holder.stats()

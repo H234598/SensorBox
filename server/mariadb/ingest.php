@@ -51,12 +51,13 @@ if (!hash_equals((string) $tokenHash, hash('sha256', $match[1]))) {
     finish(401);
 }
 
-$session = $data['session'] ?? null;
-$rows = $data['rows'] ?? null;
-if (!is_string($session) ||
-    !preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/', $session) ||
-    !is_array($rows) || !array_is_list($rows) || count($rows) < 1 || count($rows) > MAX_ROWS) {
-    finish(400);
+function decodeId(mixed $id): ?string
+{
+    if (!is_string($id) ||
+        !preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/', $id)) {
+        return null;
+    }
+    return hex2bin(str_replace('-', '', $id));
 }
 
 function isAxis(mixed $value): bool
@@ -65,9 +66,8 @@ function isAxis(mixed $value): bool
     return (is_float($value) || is_int($value)) && abs($value) <= 3.4028234663852886e38;
 }
 
-$session = hex2bin(str_replace('-', '', $session));
-$values = [];
-foreach ($rows as $sample) {
+function sampleValues(string $station, string $session, mixed $sample): array
+{
     if (!is_array($sample) || !array_is_list($sample) || count($sample) !== 6) {
         finish(400);
     }
@@ -77,7 +77,43 @@ foreach ($rows as $sample) {
         !is_int($accuracy) || $accuracy < -32768 || $accuracy > 32767) {
         finish(400);
     }
-    array_push($values, $station, $session, $sensorNs, $utcMs, $x, $y, $z, $accuracy);
+    return [$station, $session, $sensorNs, $utcMs, $x, $y, $z, $accuracy];
+}
+
+function eventValues(string $station, string $session, mixed $event): array
+{
+    if (!is_array($event)) {
+        finish(400);
+    }
+    $id = decodeId($event['id'] ?? null);
+    $kind = $event['kind'] ?? null;
+    $sensorNs = $event['sensor_ns'] ?? null;
+    $utcMs = $event['utc_ms'] ?? null;
+    $loggedUtcMs = $event['logged_utc_ms'] ?? null;
+    $strength = $event['strength'] ?? null;
+    $threshold = $event['threshold'] ?? null;
+    if ($id === null || !in_array($kind, ['threshold', 'marked'], true) ||
+        !is_int($sensorNs) || $sensorNs < 0 || !is_int($utcMs) || !is_int($loggedUtcMs) ||
+        !isAxis($strength) || $strength < 0 ||
+        ($threshold !== null && (!isAxis($threshold) || $threshold <= 0)) ||
+        ($kind === 'threshold' && ($threshold === null || $strength < $threshold))) {
+        finish(400);
+    }
+    return [$station, $id, $session, $kind, $sensorNs, $utcMs, $loggedUtcMs, $strength, $threshold];
+}
+
+$session = decodeId($data['session'] ?? null);
+$isEventBatch = array_key_exists('events', $data);
+$rows = $isEventBatch ? $data['events'] : ($data['rows'] ?? null);
+if ($session === null || ($isEventBatch && array_key_exists('rows', $data)) ||
+    !is_array($rows) || !array_is_list($rows) || count($rows) < 1 || count($rows) > MAX_ROWS) {
+    finish(400);
+}
+
+$values = [];
+foreach ($rows as $row) {
+    $fields = $isEventBatch ? eventValues($station, $session, $row) : sampleValues($station, $session, $row);
+    array_push($values, ...$fields);
 }
 
 try {
@@ -91,11 +127,17 @@ try {
         $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
     }
     $db = new PDO($config['db_dsn'], $config['db_user'], $config['db_password'], $options);
-    $placeholders = implode(', ', array_fill(0, count($rows), '(?, ?, ?, ?, ?, ?, ?, ?)'));
-    $statement = $db->prepare(
-        'INSERT INTO accelerometer (station, session_id, sensor_ns, utc_ms, x, y, z, accuracy) VALUES ' .
-        $placeholders . ' ON DUPLICATE KEY UPDATE sensor_ns = accelerometer.sensor_ns'
-    );
+    if ($isEventBatch) {
+        $placeholders = implode(', ', array_fill(0, count($rows), '(?, ?, ?, ?, ?, ?, ?, ?, ?)'));
+        $query = 'INSERT INTO seismic_event ' .
+            '(station, event_id, session_id, kind, sensor_ns, utc_ms, logged_utc_ms, strength_m_s2, threshold_m_s2) ' .
+            'VALUES ' . $placeholders . ' ON DUPLICATE KEY UPDATE event_id = seismic_event.event_id';
+    } else {
+        $placeholders = implode(', ', array_fill(0, count($rows), '(?, ?, ?, ?, ?, ?, ?, ?)'));
+        $query = 'INSERT INTO accelerometer (station, session_id, sensor_ns, utc_ms, x, y, z, accuracy) VALUES ' .
+            $placeholders . ' ON DUPLICATE KEY UPDATE sensor_ns = accelerometer.sensor_ns';
+    }
+    $statement = $db->prepare($query);
     $statement->execute($values);
 } catch (PDOException $error) {
     error_log('SensorBox SQL receiver database error ' . $error->getCode() . '/' . ($error->errorInfo[1] ?? 0));

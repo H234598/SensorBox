@@ -5,10 +5,15 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import android.os.SystemClock
+import com.tomasrepcik.sensorbox.recordinghost.station.SeismicEventLog
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import org.json.JSONObject
 
 internal class SqlOutbox private constructor(context: Context) :
-    SQLiteOpenHelper(context.applicationContext, "sql-outbox.db", null, 2) {
+    SQLiteOpenHelper(context.applicationContext, "sql-outbox.db", null, 3) {
+
+    internal val eventsChanged = MutableSharedFlow<Unit>(replay = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -22,10 +27,12 @@ internal class SqlOutbox private constructor(context: Context) :
             """.trimIndent(),
         )
         db.execSQL("CREATE INDEX pending_destination ON pending(endpoint, station, id)")
+        SeismicEventLog.createTable(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         if (oldVersion < 2) correctEpochTimestamps(db)
+        if (oldVersion < 3) SeismicEventLog.createTable(db)
     }
 
     private fun correctEpochTimestamps(db: SQLiteDatabase) {

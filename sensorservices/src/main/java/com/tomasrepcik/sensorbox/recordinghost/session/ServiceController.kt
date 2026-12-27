@@ -50,6 +50,8 @@ internal class ServiceController(
 
     override fun playAlarm(): AppResult<Unit> = androidSources.playAlarm()
 
+    override fun markSeismicEvent() = androidSources.markSeismicEvent()
+
     private fun RecordingRequest.toEngineRequest(sessionId: RecordingSessionId): EngineRecordingRequest {
         val specs = buildList {
             add(RecordingSourceSpec.SessionMetadata)

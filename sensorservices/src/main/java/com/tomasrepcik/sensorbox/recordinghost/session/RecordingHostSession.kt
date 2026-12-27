@@ -30,6 +30,8 @@ internal interface RecordingSessionExecution {
     fun annotate(timestampMillis: Long, text: String): AppResult<Unit>
 
     fun playAlarm(): AppResult<Unit>
+
+    fun markSeismicEvent()
 }
 
 internal interface RecordingHostEnvironment {
@@ -76,6 +78,10 @@ internal class RecordingHostSession(
     }
 
     fun annotate(timestampMillis: Long, text: String): AppResult<Unit> = execution.annotate(timestampMillis, text)
+
+    fun markSeismicEvent() {
+        if (!isFinishing) execution.markSeismicEvent()
+    }
 
     fun requestStop(reason: RecordingStopReason) {
         if (isFinishing) return

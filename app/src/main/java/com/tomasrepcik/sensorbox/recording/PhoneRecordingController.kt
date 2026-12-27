@@ -27,6 +27,8 @@ interface PhoneRecordingController {
     fun stopCurrent(reason: WearStopReason): AppResult<Unit>
 
     fun annotate(text: String, timestampMillis: Long): AppResult<Unit>
+
+    fun markSeismicEvent(): AppResult<Unit>
 }
 
 @Singleton
@@ -75,6 +77,14 @@ class AndroidPhoneRecordingController @Inject constructor(
             .setAction(RecordingService.ACTION_ANNOTATE)
             .putExtra(RecordingService.ANNOTATION_TIME, timestampMillis)
             .putExtra(RecordingService.ANNOTATION_TEXT, text)
+        context.startService(intent)
+    }
+
+    override fun markSeismicEvent(): AppResult<Unit> = appResult(
+        AppErrorCode.RECORDING,
+        "Mark seismic event",
+    ) {
+        val intent = Intent(context, RecordingService::class.java).setAction(RecordingService.ACTION_MARK_SEISMIC_EVENT)
         context.startService(intent)
     }
 

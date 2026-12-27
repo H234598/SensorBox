@@ -2,11 +2,11 @@ package com.tomasrepcik.sensorbox.recordinghost.sources.sensor
 
 import kotlin.math.PI
 import kotlin.math.expm1
+import kotlin.math.sqrt
 
 /** Applies a local vibration threshold to three raw accelerometer axes in m/s². */
-internal class SeismicThreshold(threshold: Double) {
-    private val triggerPower = threshold * threshold
-    private val resetPower = triggerPower * 0.49
+internal class SeismicThreshold(threshold: Double?) {
+    private val triggerPower = threshold?.let { it * it }
     private val baseline = DoubleArray(3)
     private val filtered = DoubleArray(3)
     private var lastTimestamp: Long? = null
@@ -14,18 +14,30 @@ internal class SeismicThreshold(threshold: Double) {
     private var lastTrigger: Long? = null
     private var armed = true
     private var power = 0.0
+    var strength: Double? = null
+        private set
+    var startedNewSegment = false
+        private set
 
     fun crossed(timestamp: Long, values: FloatArray): Boolean {
+        strength = null
+        startedNewSegment = false
         if (values.size < 3 || !(0..2).all { values[it].isFinite() }) return false
         val previous = lastTimestamp
         if (previous != null && timestamp <= previous) return false
         lastTimestamp = timestamp
         return if (previous == null || timestamp - previous > GAP_NANOS) {
+            startedNewSegment = true
             reinitialize(timestamp, values)
             false
         } else {
             filter(values, (timestamp - previous) / 1e9)
-            triggerIfReady(timestamp)
+            if (timestamp - initializedAt < WARMUP_NANOS) {
+                false
+            } else {
+                strength = sqrt(power.coerceAtLeast(0.0))
+                triggerIfReady(timestamp)
+            }
         }
     }
 
@@ -51,10 +63,10 @@ internal class SeismicThreshold(threshold: Double) {
     }
 
     private fun triggerIfReady(timestamp: Long): Boolean {
-        if (timestamp - initializedAt < WARMUP_NANOS) return false
-        if (power < resetPower) armed = true
+        val target = triggerPower ?: return false
+        if (power < target * 0.49) armed = true
         val coolingDown = lastTrigger?.let { timestamp - it < COOLDOWN_NANOS } ?: false
-        if (!armed || coolingDown || power < triggerPower) return false
+        if (!armed || coolingDown || power < target) return false
 
         armed = false
         lastTrigger = timestamp

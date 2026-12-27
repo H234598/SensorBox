@@ -11,6 +11,14 @@ CREATE USER 'sensorbox_ingest'@'RECEIVER_IP' IDENTIFIED BY 'DEDICATED_PASSWORD' 
 GRANT INSERT, UPDATE, SELECT (sensor_ns) ON sensorbox.accelerometer TO 'sensorbox_ingest'@'RECEIVER_IP';
 ```
 
+For marks and threshold events, also apply [seismic-events.sql](seismic-events.sql) and grant:
+
+```sql
+GRANT INSERT, UPDATE, SELECT (event_id) ON sensorbox.seismic_event TO 'sensorbox_ingest'@'RECEIVER_IP';
+```
+
+The [FHEM setup](../fhem/README.md) delivers threshold events to MQTT. Marks remain in the separate `seismic_event` table with `kind = 'marked'`.
+
 Give any querying account its own read permissions. The receiver does not delete old measurements. A station at 50 Hz produces 4,320,000 rows per day, excluding any recording gaps.
 
 ## Set up the HTTPS endpoint
